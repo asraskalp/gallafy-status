@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "lastRunAt": 1797065027427,
+  "components": {
+    "console": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797065027427,
+      "lastReason": "ok",
+      "lastMs": 537,
+      "lastInterval": null,
+      "days": {}
+    },
+    "database": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797065027427,
+      "lastReason": "ok",
+      "lastMs": 1136,
+      "lastInterval": null,
+      "days": {}
+    },
+    "website": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797065027427,
+      "lastReason": "ok",
+      "lastMs": 1561,
+      "lastInterval": null,
+      "days": {}
+    },
+    "gsp": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797065027427,
+      "lastReason": "ok",
+      "lastMs": 630,
+      "lastInterval": null,
+      "days": {}
+    },
+    "eway": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797065027427,
+      "lastReason": "ok",
+      "lastMs": 583,
+      "lastInterval": null,
+      "days": {}
+    },
+    "einvoice": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797065027427,
+      "lastReason": "ok",
+      "lastMs": 585,
+      "lastInterval": null,
+      "days": {}
+    },
+    "email": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797065027427,
+      "lastReason": "ok",
+      "lastMs": 630,
+      "lastInterval": null,
+      "days": {}
+    },
+    "payments": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797065027427,
+      "lastReason": "ok",
+      "lastMs": 593,
+      "lastInterval": null,
+      "days": {}
+    }
+  }
+}

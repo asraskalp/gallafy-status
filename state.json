@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "lastRunAt": 1797714713030,
+  "components": {
+    "console": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797714713030,
+      "lastReason": "ok",
+      "lastMs": 511,
+      "lastInterval": {
+        "day": "2026-12-20",
+        "bucket": "up",
+        "seconds": 301
+      },
+      "days": {
+        "2026-12-19": {
+          "up": 66467,
+          "degraded": 0,
+          "down": 0
+        },
+        "2026-12-20": {
+          "up": 9963,
+          "degraded": 0,
+          "down": 0
+        }
+      }
+    },
+    "database": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797714713030,
+      "lastReason": "ok",
+      "lastMs": 1173,
+      "lastInterval": {
+        "day": "2026-12-20",
+        "bucket": "up",
+        "seconds": 301
+      },
+      "days": {
+        "2026-12-19": {
+          "up": 66467,
+          "degraded": 0,
+          "down": 0
+        },
+        "2026-12-20": {
+          "up": 9963,
+          "degraded": 0,
+          "down": 0
+        }
+      }
+    },
+    "website": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797714713030,
+      "lastReason": "ok",
+      "lastMs": 556,
+      "lastInterval": {
+        "day": "2026-12-20",
+        "bucket": "up",
+        "seconds": 301
+      },
+      "days": {
+        "2026-12-19": {
+          "up": 66467,
+          "degraded": 0,
+          "down": 0
+        },
+        "2026-12-20": {
+          "up": 9963,
+          "degraded": 0,
+          "down": 0
+        }
+      }
+    },
+    "gsp": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797714713030,
+      "lastReason": "ok",
+      "lastMs": 756,
+      "lastInterval": {
+        "day": "2026-12-20",
+        "bucket": "up",
+        "seconds": 301
+      },
+      "days": {
+        "2026-12-19": {
+          "up": 66467,
+          "degraded": 0,
+          "down": 0
+        },
+        "2026-12-20": {
+          "up": 9963,
+          "degraded": 0,
+          "down": 0
+        }
+      }
+    },
+    "eway": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797714713030,
+      "lastReason": "ok",
+      "lastMs": 1258,
+      "lastInterval": {
+        "day": "2026-12-20",
+        "bucket": "up",
+        "seconds": 301
+      },
+      "days": {
+        "2026-12-19": {
+          "up": 66467,
+          "degraded": 0,
+          "down": 0
+        },
+        "2026-12-20": {
+          "up": 9963,
+          "degraded": 0,
+          "down": 0
+        }
+      }
+    },
+    "einvoice": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797714713030,
+      "lastReason": "ok",
+      "lastMs": 1257,
+      "lastInterval": {
+        "day": "2026-12-20",
+        "bucket": "up",
+        "seconds": 301
+      },
+      "days": {
+        "2026-12-19": {
+          "up": 66467,
+          "degraded": 0,
+          "down": 0
+        },
+        "2026-12-20": {
+          "up": 9963,
+          "degraded": 0,
+          "down": 0
+        }
+      }
+    },
+    "email": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797714713030,
+      "lastReason": "ok",
+      "lastMs": 773,
+      "lastInterval": {
+        "day": "2026-12-20",
+        "bucket": "up",
+        "seconds": 301
+      },
+      "days": {
+        "2026-12-19": {
+          "up": 66467,
+          "degraded": 0,
+          "down": 0
+        },
+        "2026-12-20": {
+          "up": 9963,
+          "degraded": 0,
+          "down": 0
+        }
+      }
+    },
+    "payments": {
+      "state": "operational",
+      "since": 1795024916884,
+      "fails": 0,
+      "slows": 0,
+      "lastCheckedAt": 1797714713030,
+      "lastReason": "ok",
+      "lastMs": 830,
+      "lastInterval": {
+        "day": "2026-12-20",
+        "bucket": "up",
+        "seconds": 301
+      },
+      "days": {
+        "2026-12-19": {
+          "up": 66467,
+          "degraded": 0,
+          "down": 0
+        },
+        "2026-12-20": {
+          "up": 9963,
+          "degraded": 0,
+          "down": 0
+        }
+      }
+    }
+  }
+}

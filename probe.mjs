@@ -21,6 +21,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parseIncident, sortIncidents } from "./lib/incidents.mjs";
+import { readMessagesAnswer } from "./lib/messages.mjs";
 import { buildModel, compareLocale, renderPage } from "./lib/render.mjs";
 import { advance, classifyResponse, combineOutcomes, emptyComponent } from "./lib/state.mjs";
 
@@ -30,10 +31,8 @@ const ASSETS = [
   "style.css",
   "page.js",
   "favicon.ico",
-  "logo-on-light@1x.png",
-  "logo-on-light@2x.png",
-  "logo-on-dark@1x.png",
-  "logo-on-dark@2x.png",
+  "wordmark-ink.svg",
+  "wordmark-paper.svg",
   "anek-latin.var.woff2",
   "OFL.txt",
 ];
@@ -125,6 +124,7 @@ async function main() {
   const config = readJson(join(ROOT, "config.json"));
   const state = readJson(statePath, { version: 1, lastRunAt: null, components: {} });
   const nowMs = Date.now();
+  const ids = config.components.map((c) => c.id);
 
   if (!args.includes("--render-only")) {
     const prevRunAt = state.lastRunAt ?? null;
@@ -139,12 +139,25 @@ async function main() {
       );
     }
     state.lastRunAt = nowMs;
+    // Messages posted from /ops (decision 11). An answer we cannot read keeps the last good copy,
+    // so a message stays up while the app that serves it is down.
+    const answer = await request(config.messagesUrl, config.timeoutMs);
+    const read =
+      answer.status === 200
+        ? readMessagesAnswer(answer.body, ids, (m) => warn("messages", m))
+        : { ok: false };
+    if (read.ok) state.messages = { fetchedAt: nowMs, incidents: read.incidents };
+    console.log(
+      `messages: ${read.ok ? `${read.incidents.length} read` : `kept the last copy (${answer.error ?? answer.status})`}`,
+    );
     mkdirSync(dirname(statePath), { recursive: true });
     writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
   }
 
-  const ids = config.components.map((c) => c.id);
-  const incidents = sortIncidents(loadIncidents(join(ROOT, "incidents"), ids, warn), nowMs);
+  const incidents = sortIncidents(
+    [...loadIncidents(join(ROOT, "incidents"), ids, warn), ...(state.messages?.incidents ?? [])],
+    nowMs,
+  );
 
   mkdirSync(join(outDir, "assets"), { recursive: true });
   mkdirSync(join(outDir, "data"), { recursive: true });
@@ -173,6 +186,17 @@ async function main() {
     overall: model.overall,
     lastRunAt: model.lastRunAt ? new Date(model.lastRunAt).toISOString() : null,
     components: Object.fromEntries(model.rows.map((r) => [r.id, r.state])),
+    // What the checks alone found, before any note or message: the heartbeat compares the two.
+    checked: Object.fromEntries(
+      model.rows.map((r) => [r.id, state.components[r.id]?.state ?? "unknown"]),
+    ),
+    // Open notes and /ops messages, as the page shows them: the Manager's heartbeat reads these.
+    open: incidents.open.map(({ title, components, impact, status }) => ({
+      title,
+      components,
+      impact,
+      status,
+    })),
   };
   writeFileSync(join(outDir, "data", "status.json"), `${JSON.stringify(summary, null, 2)}\n`);
 }

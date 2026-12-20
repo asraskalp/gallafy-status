@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { parseIncident, sortIncidents } from "../lib/incidents.mjs";
+import { MAX_MESSAGES, readMessage, readMessagesAnswer } from "../lib/messages.mjs";
 import {
   buildModel,
   compareLocale,
@@ -89,6 +90,82 @@ describe("incident notes", () => {
   });
 });
 
+const MESSAGE = {
+  id: "0b5c1f2e-7d1a-4c55-9a3e-2f1d6c8b9a10",
+  title: "Bill scan is slow",
+  components: ["console"],
+  impact: "degraded",
+  status: "identified",
+  started: "2026-12-17T10:30:00+05:30",
+  resolved: null,
+  updates: ["Scans take a few minutes.", "  "],
+};
+
+describe("messages from /ops (decision 11)", () => {
+  it("a well-formed message reads like a note, its id marked as the app's", () => {
+    const { incident, error } = readMessage(MESSAGE, IDS);
+    assert.equal(error, undefined);
+    assert.equal(incident.id, `app-${MESSAGE.id}`);
+    assert.equal(incident.started, Date.parse(MESSAGE.started));
+    assert.deepEqual(incident.updates, ["Scans take a few minutes."]);
+  });
+
+  it("a bad message is an error, never a throw", () => {
+    const bad = [
+      null,
+      { ...MESSAGE, id: "../x" },
+      { ...MESSAGE, title: "" },
+      { ...MESSAGE, title: "x".repeat(121) },
+      { ...MESSAGE, components: [] },
+      { ...MESSAGE, components: ["nope"] },
+      { ...MESSAGE, impact: "fine" },
+      { ...MESSAGE, status: "done" },
+      { ...MESSAGE, started: "yesterday" },
+      { ...MESSAGE, status: "resolved" },
+      { ...MESSAGE, resolved: "2026-12-17T11:00:00+05:30" },
+      { ...MESSAGE, updates: "text" },
+      { ...MESSAGE, updates: ["x".repeat(1001)] },
+    ];
+    for (const raw of bad) assert.ok(readMessage(raw, IDS).error, JSON.stringify(raw));
+  });
+
+  it("an answer that is not a list keeps the last copy; one bad message is skipped and named", () => {
+    const warnings = [];
+    const warn = (m) => warnings.push(m);
+    for (const body of [
+      "<html>",
+      "{}",
+      '{"messages":{}}',
+      JSON.stringify({ messages: Array(MAX_MESSAGES + 1).fill(MESSAGE) }),
+    ]) {
+      assert.equal(readMessagesAnswer(body, IDS, warn).ok, false, body.slice(0, 20));
+    }
+    const read = readMessagesAnswer(
+      JSON.stringify({ messages: [MESSAGE, { ...MESSAGE, id: "x", impact: "fine" }] }),
+      IDS,
+      warn,
+    );
+    assert.equal(read.ok, true);
+    assert.equal(read.incidents.length, 1);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /message x/);
+  });
+
+  it("a message colours its row, and its text reaches the page escaped", () => {
+    const { incident } = readMessage({ ...MESSAGE, title: '<script>alert("x")</script>' }, IDS);
+    const html = renderPage({
+      config,
+      state: stateWith(),
+      incidents: sortIncidents([incident], NOW),
+      strings: en,
+      nowMs: NOW,
+    });
+    assert.ok(html.includes("overall--degraded"));
+    assert.ok(!html.includes("<script>alert"));
+    assert.ok(html.includes("&lt;script&gt;"));
+  });
+});
+
 describe("the page", () => {
   it("shows only public components: a service not switched on in prod gets no row", () => {
     const model = buildModel({ config, state: stateWith(), incidents: NONE, nowMs: NOW });
@@ -149,6 +226,23 @@ describe("the page", () => {
     assert.ok(!/\d%/.test(html));
   });
 
+  it('a day the probe ran shows a bar and an uptime figure, not "No history yet" (ROW 2850)', () => {
+    const day = new Date(NOW + 330 * 60 * 1000).toISOString().slice(0, 10);
+    const days = { [day]: { up: 900, degraded: 0, down: 0 } };
+    const comps = {};
+    for (const id of IDS)
+      comps[id] = { ...emptyComponent(), state: "operational", lastCheckedAt: NOW, days };
+    const html = renderPage({
+      config,
+      state: stateWith(comps),
+      incidents: NONE,
+      strings: en,
+      nowMs: NOW,
+    });
+    assert.ok(!html.includes(en["bars.noHistory"]));
+    assert.ok(html.includes("100%"));
+  });
+
   it("an incident's text reaches the page escaped, never as markup", () => {
     const evil = NOTE.replace("GST filing is slow", '<script>alert("x")</script>').replace(
       "Filing still works.",
@@ -193,6 +287,28 @@ describe("the page", () => {
       for (const part of url.split(/,\s*/)) assert.ok(part.startsWith("assets/"), part);
     }
     assert.ok(html.includes("default-src 'none'"));
+  });
+
+  it("'Still stuck?' names support@gallafy.com only: no phone number, no WhatsApp (ROW 3226)", () => {
+    assert.deepEqual(config.contact, { email: "support@gallafy.com" });
+    const html = renderPage({
+      config,
+      state: stateWith(),
+      incidents: NONE,
+      strings: en,
+      nowMs: NOW,
+    });
+    const help = html.match(/<section class="help"[\s\S]*?<\/section>/)[0];
+    assert.ok(help.includes('href="mailto:support@gallafy.com"'), help);
+    assert.equal(help.match(/mailto:/g).length, 1, help);
+    assert.doesNotMatch(html, /whatsapp|wa\.me|tel:|founder@/i);
+    // An Indian mobile in any format: ten digits from 6-9, with spaces or hyphens, any +91 in front.
+    const mobile = /(?<!\d)(?:\+?91[\s-]*)?[6-9](?:[\s-]*\d){9}(?!\d)/;
+    for (const written of ["+919876543210", "+91 98765 43210", "98765-43210"]) {
+      assert.match(`x ${written} y`, mobile, written);
+    }
+    assert.doesNotMatch(html, mobile);
+    assert.deepEqual(en["help.body"].match(/\{\w+\}/g), ["{email}"]);
   });
 
   it("e-way bills and the IRP each have a row of their own, apart from the GST connection", () => {

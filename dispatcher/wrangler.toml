@@ -1,0 +1,14 @@
+# The status page's clock (docs/adr/0601 decision 9). Free Workers plan: one of
+# its 5 cron triggers, 288 requests a day of its 100,000.
+# GH_DISPATCH_TOKEN is a Worker secret, set in the dashboard or with
+# `npx wrangler secret put GH_DISPATCH_TOKEN`; never put it in this file.
+name = "gallafy-status-clock"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[vars]
+REPO = "asraskalp/gallafy-status"
+
+[triggers]
+crons = ["*/5 * * * *"]

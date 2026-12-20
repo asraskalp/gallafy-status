@@ -2,13 +2,16 @@
 # folder is the source of this one). In this public repository it checks every
 # component, saves the state on the `status-data` branch and publishes the page.
 #
-# - schedule: asked for every 5 minutes; GitHub starts it only every 4 to 12
-#   hours (25 runs, 19–26 Nov 2026). The page says when it last checked and turns
-#   "not checked" after 20 minutes, which is most of the time.
+# - workflow_dispatch: the clock. A Cloudflare Worker's cron trigger
+#   (dispatcher/, ADR 0601 decision 9, ROW 2850) starts a run every 5 minutes;
+#   anyone with write can also run it now from the Actions tab.
+# - schedule: the fallback, if the Worker stops. Asked for every 5 minutes,
+#   GitHub starts it only every 4 to 12 hours (25 runs, 19–26 Nov 2026; 15 runs,
+#   5–12 Dec 2026). The page turns "not checked" after 20 minutes without a run.
 # - push to main: an incident note was added or edited; re-render, no probe.
-# - workflow_dispatch: run now.
 #
-# No secret is used or needed. GITHUB_TOKEN pushes the state branch and deploys Pages.
+# No secret is used or needed here. GITHUB_TOKEN pushes the state branch and
+# deploys Pages; the Worker's token lives only in Cloudflare.
 name: status
 
 on:
@@ -48,7 +51,7 @@ jobs:
 
       # A red test stops the run here: the last good page stays up.
       - name: Test the state logic
-        run: node --test test/state.test.mjs test/render.test.mjs
+        run: node --test test/state.test.mjs test/render.test.mjs test/dispatcher.test.mjs test/heartbeat.test.mjs
 
       - name: Read the saved state
         run: |

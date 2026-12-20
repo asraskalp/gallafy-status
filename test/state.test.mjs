@@ -192,12 +192,56 @@ describe("advance: counting time", () => {
     assert.deepEqual(rec.days[istDay(T0)], { up: 300, degraded: 0, down: 600 });
   });
 
-  it("a gap longer than MAX_GAP_S between runs is not counted at all", () => {
+  it("a gap longer than MAX_GAP_S counts only its last MAX_GAP_S", () => {
     const first = advance(emptyComponent(), OK, T0, null);
-    const late = T0 + (MAX_GAP_S + 1) * 1000;
+    const late = T0 + 8 * 60 * MIN;
     const rec = advance(first, OK, late, T0);
-    assert.equal(rec.days[istDay(late)], undefined);
+    assert.deepEqual(rec.days[istDay(late)], { up: MAX_GAP_S, degraded: 0, down: 0 });
     assert.equal(rec.state, "operational");
+  });
+
+  // ROW 2850: GitHub's schedule ran these 15 times, 6 to 12 Dec 2026, every run
+  // green, and the page showed "No history yet" on every row. Replay them.
+  it("the real 6–12 Dec cadence (runs 5 to 15 hours apart) fills a bar for every day it ran", () => {
+    const runs = [
+      "2026-12-05T21:27:36Z",
+      "2026-12-06T02:39:07Z",
+      "2026-12-06T10:54:20Z",
+      "2026-12-06T19:02:31Z",
+      "2026-12-07T01:08:29Z",
+      "2026-12-07T09:49:13Z",
+      "2026-12-07T23:24:31Z",
+      "2026-12-08T08:26:45Z",
+      "2026-12-08T20:45:16Z",
+      "2026-12-09T05:09:29Z",
+      "2026-12-09T18:57:16Z",
+      "2026-12-10T08:09:31Z",
+      "2026-12-11T01:33:00Z",
+      "2026-12-11T17:06:19Z",
+      "2026-12-12T08:43:34Z",
+    ].map((t) => Date.parse(t));
+    let rec = emptyComponent();
+    let prev = null;
+    for (const t of runs) {
+      rec = advance(rec, OK, t, prev);
+      prev = t;
+    }
+    const today = istDay(runs.at(-1));
+    const bars = dayBars(rec.days, today);
+    const ran = new Set(runs.slice(1).map(istDay));
+    for (const bar of bars) {
+      assert.equal(bar.level, ran.has(bar.day) ? "operational" : "nodata", bar.day);
+    }
+    assert.equal(ran.size, 7);
+    assert.equal(uptime(rec.days), 1);
+  });
+
+  it("a failure confirmed after a long gap still moves the first failure's time to down", () => {
+    const first = advance(emptyComponent(), OK, T0, null);
+    const f1 = advance(first, FAIL, T0 + 6 * 60 * MIN, T0);
+    const f2 = advance(f1, FAIL, T0 + 12 * 60 * MIN, T0 + 6 * 60 * MIN);
+    assert.equal(f2.state, "down");
+    assert.deepEqual(f2.days[istDay(T0)], { up: 0, degraded: 0, down: 2 * MAX_GAP_S });
   });
 
   it("the first run counts nothing: there is no interval yet", () => {

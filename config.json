@@ -3,6 +3,7 @@
   "siteUrl": "https://status.gallafy.com",
   "appUrl": "https://console.gallafy.com",
   "homeUrl": "https://gallafy.com",
+  "messagesUrl": "https://console.gallafy.com/api/health/status-messages",
   "contact": {
     "email": "support@gallafy.com"
   },

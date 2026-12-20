@@ -77,7 +77,7 @@
   "incident.resolved": "Resolved {time}",
   "incident.affects": "Affects: {list}",
   "help.title": "Still stuck?",
-  "help.body": "WhatsApp us on {whatsapp} or email {email}. Tell us what you were trying to do.",
+  "help.body": "Email us at {email}. Tell us what you were trying to do.",
   "footer.apart": "This page runs apart from Gallafy, so it keeps working when the app does not.",
   "duration.min": "{n} min",
   "duration.hm": "{h} h {m} min",

@@ -249,7 +249,7 @@ describe("languages", () => {
   });
 
   it("a translation may move a placeholder; the page fills it wherever it sits", () => {
-    const moved = { ...en, lastChecked: "{time} पर जाँचा", "help.body": "{email} · {whatsapp}" };
+    const moved = { ...en, lastChecked: "{time} पर जाँचा", "help.body": "{email} · hi" };
     const html = renderPage({
       config,
       state: stateWith(),
@@ -259,7 +259,7 @@ describe("languages", () => {
       nowMs: NOW,
     });
     assert.ok(/<p class="checked"><time [^>]+>[^<]+<\/time> पर जाँचा<\/p>/.test(html));
-    assert.ok(/mailto:[^"]+">[^<]+<\/a> · <a href="https:\/\/wa\.me\//.test(html));
+    assert.ok(/mailto:[^"]+">[^<]+<\/a> · hi/.test(html));
     assert.ok(html.startsWith('<!doctype html>\n<html lang="hi"'));
   });
 

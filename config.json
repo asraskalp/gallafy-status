@@ -4,9 +4,7 @@
   "appUrl": "https://console.gallafy.com",
   "homeUrl": "https://gallafy.com",
   "contact": {
-    "email": "founder@gallafy.com",
-    "whatsappDisplay": "REMOVED",
-    "whatsappE164": "REMOVED"
+    "email": "support@gallafy.com"
   },
   "timeoutMs": 10000,
   "components": [
